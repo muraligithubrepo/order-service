@@ -1,6 +1,7 @@
-#-- as root user , it is very risky in prod --------
+ARG JAVA_VERSION=21
+
 # ----Build Stage -----------
-FROM maven:3.9-eclipse-temurin-21 AS stage1
+FROM maven:3.9-eclipse-temurin-${JAVA_VERSION} as build
 WORKDIR /build
 COPY pom.xml .
 RUN mvn dependency:go-offline
@@ -9,9 +10,19 @@ RUN mvn clean package -DskipTests
 
 
 
-# -----Runtime stage -------
-FROM eclipse-temurin:21-jre
+# ----RUNtime Stage -----------
+FROM eclipse-temurin:${JAVA_VERSION}-jre
 WORKDIR /app
-COPY --from=stage1 /build/target/Order-Service.jar app.jar
+
+RUN groupadd -r -g 10001 app & useradd -r -u 10002 -g app app
+# ----DEFAULT  ONLY  -----------
+ENV SPRING_DATASOURCE_URL=""
+ENV SPRING_DATASOURCE_USERNAME=""
+ENV SPRING_DATASOURCE_PASSWORD=""
+
+COPY --from=build /build/target/Order-Service.jar app.jar
 EXPOSE 8080
+USER app
 ENTRYPOINT ["java", "-jar", "app.jar"]
+
+

@@ -1,0 +1,24 @@
+ARG JAVA_VERSION=21
+
+# ----Build Stage -----------
+FROM maven:3.9-eclipse-temurin-${JAVA_VERSION} as build
+WORKDIR /build
+COPY pom.xml .
+RUN mvn dependency:go-offline
+COPY src /.src
+RUN mvn clean package -DskipTests
+
+
+
+# ----RUNtime Stage -----------
+FROM eclipse-temurin:${JAVA_VERSION}-jre
+WORKDIR /app
+
+RUN groupadd -r -g 10001 app & useradd -r -u 10001 -g app app
+
+COPY --from=build /build/target/Order-Service.jar app.jar
+USER app
+EXPOSE 8080
+ENTRYPOINT ["java", "-jar", "app.jar"]
+
+

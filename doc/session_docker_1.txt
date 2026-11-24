@@ -7,7 +7,13 @@ core concept:
  5. tag/digest
  6. volume
  7. network
- 8. compose
+ 8. compose:
+
+
+ you are runnin app, mysql,mongoDb, cahce xyz resouces..
+
+
+
 
 
 
