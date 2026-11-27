@@ -47,4 +47,4 @@
 
 
 
-how save() method understand that upcoming request is for insert or update operation in jpa?
+how save() method understand that upcoming request is for insert or update operation in jpa?.
